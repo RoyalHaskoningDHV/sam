@@ -9,6 +9,11 @@ Version X.Y.Z stands for:
 
 -------------
 
+## Version 6.0.3
+
+### Changes
+- Reject invalid quantiles before fitting time series regressors.
+
 ## Version 6.0.2
 
 ### Changes

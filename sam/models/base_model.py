@@ -1,6 +1,7 @@
 import json
 import warnings
 from abc import ABC, abstractmethod
+from numbers import Real
 from operator import itemgetter
 from pathlib import Path
 from typing import Callable, List, Sequence, Tuple, Union, Any
@@ -43,7 +44,7 @@ class BaseTimeseriesRegressor(BaseEstimator, RegressorMixin, ABC):
         how many steps to predict ahead. For example, if (1, 2), the model will predict both 1 and
         2 timesteps into the future. If (0,), predict the present.
     quantiles: tuple of floats, optional (default=())
-        The quantiles to predict. Values between 0 and 1. Keep in mind that the mean will be
+        The quantiles to predict in [0, 1], e.g. (0.1, 0.9). The mean will be
         predicted regardless of this parameter
     use_diff_of_y: bool, optional (default=False)
         If True differencing is used (the difference between y now and shifted y),
@@ -296,6 +297,8 @@ class BaseTimeseriesRegressor(BaseEstimator, RegressorMixin, ABC):
         """
         BaseTimeseriesRegressor.verify_same_indexes(X, y)
         self.validate_predict_ahead()
+        if not all(isinstance(q, Real) and 0 <= q <= 1 for q in self.quantiles):
+            raise ValueError("All quantiles must be real numbers in [0, 1]")
         self.validate_data(X)
 
         # Create output column names. In this model, our outputs are assumed to have the
